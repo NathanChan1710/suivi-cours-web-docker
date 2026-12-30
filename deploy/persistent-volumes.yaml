@@ -1,0 +1,37 @@
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: courses-postgres-pv
+spec:
+  capacity:
+    storage: 2Gi
+  accessModes: [ReadWriteOnce]
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: manual-local
+  hostPath:
+    path: /mnt/data/suivi-cours/postgres
+    type: DirectoryOrCreate
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: postgres-data
+  namespace: suivi-cours
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: manual-local
+  resources:
+    requests:
+      storage: 2Gi
+  volumeName: courses-postgres-pv
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: course-documents
+  namespace: suivi-cours
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 2Gi
