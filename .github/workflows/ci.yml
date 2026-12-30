@@ -1,0 +1,124 @@
+name: CI and release
+
+on:
+  push:
+    branches: [develop]
+    tags: ['v*']
+  pull_request:
+    branches: [develop]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    if: github.ref_type != 'tag'
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: courses_test
+          POSTGRES_USER: courses
+          POSTGRES_PASSWORD: local-test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U courses -d courses_test"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r services/courses-api/requirements-dev.txt -r services/stats-api/requirements-dev.txt
+      - name: Test courses API
+        working-directory: services/courses-api
+        env:
+          TEST_DATABASE_URL: postgresql+psycopg://courses:local-test@localhost:5432/courses_test
+        run: python -m pytest -q
+      - name: Test stats API
+        working-directory: services/stats-api
+        run: python -m pytest -q
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build frontend
+        working-directory: services/frontend
+        run: npm install --no-audit --no-fund && npm run build
+      - name: Validate Compose
+        run: docker compose config --quiet
+
+  publish:
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    env:
+      DEPLOY_ENABLED: ${{ secrets.KUBECONFIG_B64 != '' && secrets.POSTGRES_PASSWORD != '' && secrets.GHCR_USERNAME != '' && secrets.GHCR_READ_TOKEN != '' }}
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Confirm tag points to main history
+        run: |
+          git fetch origin main
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main || {
+            echo "Le tag doit cibler un commit présent dans main."
+            exit 1
+          }
+      - id: image-name
+        name: Normalize image namespace
+        run: echo "value=ghcr.io/$(echo '${{ github.repository }}' | tr '[:upper:]' '[:lower:]')" >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: services/courses-api
+          push: true
+          tags: ${{ steps.image-name.outputs.value }}/courses-api:${{ github.ref_name }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: services/stats-api
+          push: true
+          tags: ${{ steps.image-name.outputs.value }}/stats-api:${{ github.ref_name }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: services/frontend
+          push: true
+          tags: ${{ steps.image-name.outputs.value }}/frontend:${{ github.ref_name }}
+      - name: Deploy to Kubernetes when configured
+        if: ${{ env.DEPLOY_ENABLED == 'true' }}
+        env:
+          KUBECONFIG_B64: ${{ secrets.KUBECONFIG_B64 }}
+          POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
+          GHCR_USERNAME: ${{ secrets.GHCR_USERNAME }}
+          GHCR_READ_TOKEN: ${{ secrets.GHCR_READ_TOKEN }}
+          IMAGE_PREFIX: ${{ steps.image-name.outputs.value }}
+          IMAGE_TAG: ${{ github.ref_name }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/kube"
+          echo "$KUBECONFIG_B64" | base64 --decode > "$RUNNER_TEMP/kube/config"
+          export KUBECONFIG="$RUNNER_TEMP/kube/config"
+          kubectl apply -f deploy/namespace.yaml
+          kubectl apply -f deploy/configmap.yaml
+          kubectl create secret generic suivi-cours-secrets -n suivi-cours \
+            --from-literal=POSTGRES_PASSWORD="$POSTGRES_PASSWORD" \
+            --from-literal=DATABASE_URL="postgresql+psycopg://courses:${POSTGRES_PASSWORD}@postgres:5432/courses" \
+            --dry-run=client -o yaml | kubectl apply -f -
+          kubectl create secret docker-registry ghcr-pull-secret -n suivi-cours \
+            --docker-server=ghcr.io --docker-username="$GHCR_USERNAME" --docker-password="$GHCR_READ_TOKEN" \
+            --dry-run=client -o yaml | kubectl apply -f -
+          kubectl apply -f deploy/persistent-volumes.yaml
+          kubectl apply -f deploy/applications.yaml
+          kubectl apply -f deploy/ingress.yaml
+          kubectl set image deployment/courses-api courses-api="$IMAGE_PREFIX/courses-api:$IMAGE_TAG" -n suivi-cours
+          kubectl set image deployment/stats-api stats-api="$IMAGE_PREFIX/stats-api:$IMAGE_TAG" -n suivi-cours
+          kubectl set image deployment/frontend frontend="$IMAGE_PREFIX/frontend:$IMAGE_TAG" -n suivi-cours
+          kubectl rollout status deployment/courses-api -n suivi-cours --timeout=180s
+          kubectl rollout status deployment/stats-api -n suivi-cours --timeout=180s
+          kubectl rollout status deployment/frontend -n suivi-cours --timeout=180s

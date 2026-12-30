@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: suivi-cours-config
+  namespace: suivi-cours
+data:
+  POSTGRES_DB: courses
+  POSTGRES_USER: courses
+  UPLOAD_DIR: /data/uploads
+  COURSES_API_URL: http://courses-api:8000
