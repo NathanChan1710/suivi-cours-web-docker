@@ -1,6 +1,27 @@
-# Suivi des cours
+# Suivi des cours — Web-App
 
 Application en français pour organiser ses cours, séances et supports PDF. Elle est composée de deux APIs FastAPI, d'une interface React et d'une base PostgreSQL 16.
+
+## Livrables Web-App
+
+- [Besoin et lexique](doc/page1.md)
+- [UML et architecture](doc/page2.md) et [modèle JDL](course.jdl)
+- [Croquis](screenshots/croquis.svg) et captures dans [screenshots](screenshots)
+- [Contrats OpenAPI](doc/contracts)
+- [Décisions GRILL-ME](doc/decisions.md) et [journal des prompts](doc/prompts.md)
+- [Préparation orale](doc/oral.md), [checklist](doc/checklist.md) et [vidéo de démonstration](video.mp4)
+
+### Aperçu
+
+![Liste des cours](screenshots/mes-cours.png)
+
+![Détail d’un cours](screenshots/detail-cours.png)
+
+![Statistiques](screenshots/statistiques.png)
+
+AG Grid présente les cours et les séances. Highcharts affiche la répartition du temps par cours. Le frontend conserve fetch. Les modèles et croquis ont été ajoutés après la première version applicative.
+
+Le workflow conservé utilise develop et feature/*. Le cahier des charges Web-App demande un push direct sur main avec rebase. Cet écart reste à faire valider par les enseignants.
 
 ## Architecture
 
@@ -48,7 +69,7 @@ Les endpoints de santé sont `/health`. Les deux APIs exposent également leur O
 
 Depuis `services/courses-api`, installer les dépendances de développement puis lancer `python -m pytest -q`. Les tests ordinaires utilisent SQLite en mémoire. Pour exécuter aussi le test des migrations et de la persistance PostgreSQL, définir `TEST_DATABASE_URL` vers une base de test PostgreSQL 16 dont le compte peut créer un schéma temporaire. Sans cette variable, ce test est ignoré. La CI fournit une base de test automatiquement.
 
-Depuis `services/stats-api`, installer `requirements-dev.txt` puis lancer `python -m pytest -q`. Depuis `services/frontend`, lancer `npm ci` puis `npm run build`.
+Depuis `services/stats-api`, installer `requirements-dev.txt` puis lancer `python -m pytest -q`. Depuis `services/frontend`, lancer `npm ci`, `npm run test`, `npm run test:e2e` puis `npm run build`. Playwright utilise Google Chrome installé localement.
 
 Pour une démonstration complète, démarrer Compose, créer un cours et une séance de 90 minutes, déposer un PDF puis ouvrir les statistiques. Redémarrer avec `docker compose restart` et vérifier que le cours et le PDF sont toujours disponibles.
 
@@ -106,3 +127,7 @@ Ajouter `cours.local` à l'adresse IP de Minikube dans `/etc/hosts` (`minikube i
 ## Utilisation de l'IA
 
 OpenAI Codex a été utilisé comme assistant pour élaborer l'architecture, générer une première version du code applicatif, des tests, des manifests Docker/Kubernetes, du workflow CI/CD et de cette documentation. Le code doit être relu, testé et expliqué par l'étudiant; les choix et erreurs éventuelles restent à valider avant présentation. Aucun secret ou identifiant d'accès n'a été transmis à l'outil.
+
+## Refaire les captures et la vidéo
+
+Lancer les services de l’application et le serveur Vite de développement sur le port 5173. Depuis `services/frontend`, définir `FFMPEG` vers un exécutable ffmpeg puis lancer `node scripts/capture-demo.mjs`. Le script utilise Chrome et crée des données de démonstration dans l’instance active. Utiliser une base dédiée à la démonstration. La vidéo est un parcours guidé avec légendes, sans voix off.

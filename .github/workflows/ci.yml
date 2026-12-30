@@ -44,7 +44,7 @@ jobs:
           node-version: '22'
       - name: Build frontend
         working-directory: services/frontend
-        run: npm ci --no-audit --no-fund && npm run build
+        run: npm ci && npm run test && npm run build && npm run test:e2e
       - name: Validate Compose
         run: docker compose config --quiet
 
@@ -114,7 +114,12 @@ jobs:
             --docker-server=ghcr.io --docker-username="$GHCR_USERNAME" --docker-password="$GHCR_READ_TOKEN" \
             --dry-run=client -o yaml | kubectl apply -f -
           kubectl apply -f deploy/persistent-volumes.yaml
-          kubectl apply -f deploy/applications.yaml
+          sed -e "s|image: courses-api:local|image: $IMAGE_PREFIX/courses-api:$IMAGE_TAG|" \
+              -e "s|image: stats-api:local|image: $IMAGE_PREFIX/stats-api:$IMAGE_TAG|" \
+              -e "s|image: frontend:local|image: $IMAGE_PREFIX/frontend:$IMAGE_TAG|" \
+              -e 's/imagePullPolicy: Never/imagePullPolicy: IfNotPresent/g' \
+              deploy/applications.yaml > "$RUNNER_TEMP/applications.yaml"
+          kubectl apply -f "$RUNNER_TEMP/applications.yaml"
           kubectl apply -f deploy/ingress.yaml
           kubectl set image deployment/courses-api courses-api="$IMAGE_PREFIX/courses-api:$IMAGE_TAG" -n suivi-cours
           kubectl set image deployment/stats-api stats-api="$IMAGE_PREFIX/stats-api:$IMAGE_TAG" -n suivi-cours

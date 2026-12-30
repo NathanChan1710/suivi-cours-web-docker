@@ -11,3 +11,9 @@ dist/
 .coverage
 uploads/
 .DS_Store
+
+# Web-App
+target/
+config/
+playwright-report/
+test-results/

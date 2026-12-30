@@ -8,6 +8,8 @@ class Course(Base):
     title: Mapped[str] = mapped_column(String(160), nullable=False, index=True)
     code: Mapped[str | None] = mapped_column(String(40))
     description: Mapped[str | None] = mapped_column(Text)
+    completed_lessons: Mapped[int | None] = mapped_column(Integer)
+    total_lessons: Mapped[int | None] = mapped_column(Integer)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     sessions: Mapped[list["CourseSession"]] = relationship(back_populates="course", cascade="all, delete-orphan", passive_deletes=True)
     documents: Mapped[list["Document"]] = relationship(back_populates="course", cascade="all, delete-orphan", passive_deletes=True)

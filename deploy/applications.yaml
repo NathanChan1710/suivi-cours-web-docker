@@ -64,8 +64,8 @@ spec:
         - name: ghcr-pull-secret
       containers:
         - name: courses-api
-          image: ghcr.io/your-github-user/suivi-cours/courses-api:latest
-          imagePullPolicy: IfNotPresent
+          image: courses-api:local
+          imagePullPolicy: Never
           ports: [{ containerPort: 8000 }]
           envFrom:
             - configMapRef: { name: suivi-cours-config }
@@ -115,8 +115,8 @@ spec:
         - name: ghcr-pull-secret
       containers:
         - name: stats-api
-          image: ghcr.io/your-github-user/suivi-cours/stats-api:latest
-          imagePullPolicy: IfNotPresent
+          image: stats-api:local
+          imagePullPolicy: Never
           ports: [{ containerPort: 8000 }]
           envFrom:
             - configMapRef: { name: suivi-cours-config }
@@ -158,8 +158,8 @@ spec:
         - name: ghcr-pull-secret
       containers:
         - name: frontend
-          image: ghcr.io/your-github-user/suivi-cours/frontend:latest
-          imagePullPolicy: IfNotPresent
+          image: frontend:local
+          imagePullPolicy: Never
           ports: [{ containerPort: 80 }]
           readinessProbe:
             httpGet: { path: /, port: 80 }

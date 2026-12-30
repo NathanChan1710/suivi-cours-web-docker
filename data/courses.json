@@ -1,0 +1,13 @@
+[
+  {"title":"English Workplace Solutions","completed_lessons":14,"total_lessons":14},
+  {"title":"Master Thesis Bootcamp MSc1","completed_lessons":6,"total_lessons":20},
+  {"title":"Atelier Outils digitaux","completed_lessons":1,"total_lessons":1},
+  {"title":"Containeriz° & Orchestr°","completed_lessons":9,"total_lessons":16},
+  {"title":"Advanced Networks","completed_lessons":12,"total_lessons":18},
+  {"title":"Digital Twins","completed_lessons":12,"total_lessons":16},
+  {"title":"DevOps & Software Engineering","completed_lessons":12,"total_lessons":18},
+  {"title":"Advanced Object-Oriented Programming","completed_lessons":15,"total_lessons":18},
+  {"title":"Advanced Database management","completed_lessons":12,"total_lessons":18},
+  {"title":"Web Application Architectures","completed_lessons":15,"total_lessons":18},
+  {"title":"Python for Data Engineering","completed_lessons":12,"total_lessons":18}
+]
