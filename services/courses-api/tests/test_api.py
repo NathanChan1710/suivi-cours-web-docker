@@ -98,3 +98,14 @@ def test_upload_cleans_file_on_commit_failure(client, tmp_path, monkeypatch):
     with pytest.raises(RuntimeError, match="database failure"):
         client.post(f"/api/courses/{course_id}/documents", files={"file": ("ok.pdf", b"%PDF-1", "application/pdf")})
     assert list(tmp_path.iterdir()) == []
+
+def test_lesson_counts(client):
+    created = client.post("/api/courses", json={"title": "Progression", "completed_lessons": 6, "total_lessons": 20})
+    assert created.status_code == 201
+    course = created.json()
+    assert (course["completed_lessons"], course["total_lessons"]) == (6, 20)
+    url = f"/api/courses/{course['id']}"
+    assert client.patch(url, json={"completed_lessons": 21}).status_code == 422
+    assert client.patch(url, json={"completed_lessons": 7}).json()["completed_lessons"] == 7
+    assert client.post("/api/courses", json={"title": "Invalide", "completed_lessons": 2, "total_lessons": 1}).status_code == 422
+    assert client.post("/api/courses", json={"title": "Incomplet", "completed_lessons": 2}).status_code == 422

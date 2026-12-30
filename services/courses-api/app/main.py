@@ -8,7 +8,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 from .database import get_db
 from .models import Course, CourseSession, Document
-from .schemas import CourseInput, CourseOut, CourseUpdate, SessionInput, SessionOut, SessionUpdate, DocumentOut
+from .schemas import CourseInput, CourseOut, CourseUpdate, SessionInput, SessionOut, SessionUpdate, DocumentOut, validate_lesson_counts
 
 UPLOAD_DIR = Path(os.getenv("UPLOAD_DIR", "./uploads"))
 MAX_PDF_BYTES = 20 * 1024 * 1024
@@ -57,7 +57,12 @@ def update_course(course_id: int, payload: CourseUpdate, db: Session = Depends(g
     course = db.get(Course, course_id)
     if not course:
         raise HTTPException(404, "Cours introuvable")
-    for key, value in payload.model_dump(exclude_unset=True).items():
+    changes = payload.model_dump(exclude_unset=True)
+    try:
+        validate_lesson_counts(changes.get("completed_lessons", course.completed_lessons), changes.get("total_lessons", course.total_lessons))
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+    for key, value in changes.items():
         setattr(course, key, value)
     db.commit()
     return attach_document_urls(db.scalar(course_query().where(Course.id == course_id)))

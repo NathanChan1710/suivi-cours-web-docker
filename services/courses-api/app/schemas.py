@@ -20,14 +20,28 @@ class SessionOut(SessionInput):
     id: int
     course_id: int
     model_config = ConfigDict(from_attributes=True)
+def validate_lesson_counts(completed, total):
+    if (completed is None) != (total is None):
+        raise ValueError("Renseignez les deux nombres de cours")
+    if completed is not None and completed > total:
+        raise ValueError("Le nombre de cours complétés dépasse le total")
+
 class CourseInput(BaseModel):
     title: str = Field(min_length=1, max_length=160)
     code: str | None = Field(default=None, max_length=40)
     description: str | None = None
+    completed_lessons: int | None = Field(default=None, ge=0)
+    total_lessons: int | None = Field(default=None, ge=0)
+    @model_validator(mode="after")
+    def check_counts(self):
+        validate_lesson_counts(self.completed_lessons, self.total_lessons)
+        return self
 class CourseUpdate(BaseModel):
     title: str | None = Field(default=None, min_length=1, max_length=160)
     code: str | None = Field(default=None, max_length=40)
     description: str | None = None
+    completed_lessons: int | None = Field(default=None, ge=0)
+    total_lessons: int | None = Field(default=None, ge=0)
     @model_validator(mode="after")
     def reject_null_title(self):
         if "title" in self.model_fields_set and self.title is None:

@@ -1,0 +1,28 @@
+entity Course {
+  title String required maxlength(160)
+  code String maxlength(40)
+  description TextBlob
+  completedLessons Integer min(0)
+  totalLessons Integer min(0)
+  createdAt ZonedDateTime
+}
+
+entity CourseSession {
+  sessionDate ZonedDateTime required
+  durationMinutes Integer required min(1) max(1440)
+  subject String required maxlength(160)
+  notes TextBlob
+}
+
+entity CourseDocument {
+  filename String required maxlength(255)
+  storedName String required maxlength(80)
+  createdAt ZonedDateTime
+}
+
+relationship OneToMany {
+  Course{sessions} to CourseSession{course required}
+  Course{documents} to CourseDocument{course required}
+}
+
+paginate Course, CourseSession, CourseDocument with pagination

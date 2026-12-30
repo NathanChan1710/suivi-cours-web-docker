@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="400" viewBox="0 0 1000 400">
+<rect width="1000" height="400" fill="#f3f5ef"/>
+<g font-family="Arial,sans-serif" fill="#294a36">
+<text x="20" y="28" font-size="18">Croquis des écrans</text>
+<g stroke="#82968a" fill="white">
+<rect x="20" y="48" width="305" height="320" rx="8"/>
+<rect x="347" y="48" width="305" height="320" rx="8"/>
+<rect x="674" y="48" width="305" height="320" rx="8"/>
+</g>
+<g fill="#e1ebe2"><rect x="30" y="60" width="55" height="296"/><rect x="357" y="60" width="55" height="296"/><rect x="684" y="60" width="55" height="296"/></g>
+<text x="98" y="89" font-size="19">Mes cours</text><rect x="98" y="105" width="210" height="54" rx="6" fill="#28583f"/>
+<text x="108" y="137" fill="white" font-size="12">Résumé du semestre</text>
+<g fill="#edf2eb" stroke="#82968a"><rect x="98" y="179" width="98" height="85" rx="5"/><rect x="208" y="179" width="98" height="85" rx="5"/></g>
+<text x="98" y="289" font-size="12">Ajouter un cours</text>
+<text x="425" y="89" font-size="18">Détail du cours</text>
+<text x="425" y="127" font-size="13">Séances</text>
+<g stroke="#82968a" fill="#edf2eb"><rect x="425" y="139" width="210" height="40"/><rect x="425" y="179" width="210" height="40"/><rect x="425" y="219" width="210" height="40"/></g>
+<text x="425" y="292" font-size="13">Documents PDF</text>
+<text x="752" y="89" font-size="18">Statistiques</text>
+<rect x="752" y="105" width="208" height="40" rx="6" fill="#e1ebe2"/>
+<circle cx="850" cy="225" r="52" fill="#70a67d"/><path d="M850 225 L850 173 A52 52 0 0 1 899 243 Z" fill="#28583f"/>
+<text x="752" y="310" font-size="12">Répartition du temps</text>
+</g></svg>
