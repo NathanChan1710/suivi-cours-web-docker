@@ -44,7 +44,7 @@ jobs:
           node-version: '22'
       - name: Build frontend
         working-directory: services/frontend
-        run: npm install --no-audit --no-fund && npm run build
+        run: npm ci --no-audit --no-fund && npm run build
       - name: Validate Compose
         run: docker compose config --quiet
 
